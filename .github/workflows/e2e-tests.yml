@@ -33,6 +33,12 @@ jobs:
     - name: Run AppTest suite
       run: uv run pytest tests/e2e/test_dashboard.py -q --tb=short
 
+    - name: Verify supported Streamlit minimum
+      run: |
+        uv pip install 'streamlit==1.55.0'
+        uv run --no-sync python -c "import importlib.metadata; assert importlib.metadata.version('streamlit') == '1.55.0'"
+        uv run --no-sync pytest tests/e2e/test_dashboard.py -q --tb=short
+
     - name: Upload test results
       uses: actions/upload-artifact@v7
       if: always()

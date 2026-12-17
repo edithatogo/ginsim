@@ -75,3 +75,50 @@ final lock. Workflow YAML parsed and `git diff --check` passed.
 No current-head full pytest, AppTest, browser, deployment or scientific acceptance
 is claimed by this record. Hosted qualification and the receiving revision remain
 separate evidence.
+
+## Review follow-up: minimum-version profile and lint
+
+The preceding sections record the initial receiving candidate. On parent
+`16118ad5efc0b886b5a62421f5513138effb4ba0`, all five hosted Python 3.11–3.15
+scientific lanes passed 216 tests with three skips before encountering the same
+two Ruff findings. Both current-version AppTest lanes passed seven tests before
+the minimum-version dependency check failed.
+
+The follow-up adds parentheses around an intentionally concatenated report
+string and uses the configured `datetime as dt` alias. AST comparison, after
+normalizing that alias, confirms both scripts retain their original behavior.
+The project manifest, universal lock, model code, assumptions and deployed Python
+version are unchanged.
+
+The Streamlit 1.55 compatibility profile now resolves the existing project and
+dashboard requirements together. It retains `uv pip check`, explicit Python and
+Streamlit version assertions, and the real AppTest suite. The production lock
+continues to govern the current-version profile and scientific lanes. Reapplying
+it inside the minimum-version profile would reintroduce Pillow 13, which is
+incompatible with Streamlit 1.55; resolving only Streamlit would instead leave
+the current ReportLab incompatible with the older Pillow. The joint resolution
+selected ReportLab 5.1.0 and Pillow 12.3.0 within the existing declared ranges.
+Neither selection changes the production lock or adds a production version cap.
+
+On Linux CPython 3.12.16, the locked current-version environment and dashboard
+dependencies passed consistency checks, the complete configured pytest command
+passed 216 tests with three skips, and the existing quality gate passed Ruff
+0.17.7 and Pyright 1.1.414. That run reported 68.99% coverage; no coverage setting
+was changed. The modified scripts also passed the formatter check. The actual
+updated minimum-version workflow script then passed dependency consistency,
+both version assertions, and all seven AppTests with Streamlit 1.55.0.
+
+Initial local full-test and type-check attempts were terminated before completion
+during shared-executor resource pressure. Those attempts are not passing
+evidence. After completed, unrelated task-owned environments were retired, the
+full test suite and quality gate passed under the same resource limits.
+
+The full-suite execution used tree
+`c21a42c758371ffdde7a751b66dd491b7c5248fa`; the subsequent minimum-profile-only
+workflow refinement was executed at tree
+`e28c9008a2a4710f4767ed3daef1a96bdf165251`. Runtime, test, manifest and lock blobs
+are identical between those trees. This final documentation addition does not
+change those qualified inputs. Fresh hosted scientific, AppTest, browser,
+privacy, pre-commit and container results remain required on the published
+revision before merge. These checks do not establish scientific or policy
+acceptance.

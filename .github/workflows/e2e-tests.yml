@@ -51,11 +51,16 @@ jobs:
       run: uv run --locked --no-sync pytest tests/e2e/test_dashboard.py -q --tb=short
 
     - name: Verify supported Streamlit minimum
+      env:
+        EXPECTED_PYTHON: ${{ matrix.python-version }}
       run: |
-        uv pip install 'streamlit==1.55.0'
-        uv sync --locked --all-extras --inexact
+        # Resolve project and dashboard requirements together for the supported minimum.
+        # Restoring the production lock would replace this compatible dependency closure.
+        uv pip install -r pyproject.toml --all-extras \
+          -r streamlit_app/requirements.txt 'streamlit==1.55.0' \
+          playwright pytest-playwright
         uv pip check
-        uv run --locked --no-sync python -c "import importlib.metadata; assert importlib.metadata.version('streamlit') == '1.55.0'"
+        uv run --locked --no-sync python -c "import importlib.metadata, os, sys; assert sys.version_info[:2] == tuple(map(int, os.environ['EXPECTED_PYTHON'].split('.'))), sys.version; assert importlib.metadata.version('streamlit') == '1.55.0'"
         uv run --locked --no-sync pytest tests/e2e/test_dashboard.py -q --tb=short
 
     - name: Upload test results

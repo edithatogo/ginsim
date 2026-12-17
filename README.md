@@ -2,7 +2,7 @@
 
 ![Deployment Status](https://github.com/edithatogo/ginsim/actions/workflows/remote-e2e.yml/badge.svg)
 ![License](https://img.shields.io/github/license/edithatogo/ginsim)
-![Python Version](https://img.shields.io/badge/python-3.10%2B-blue)
+![Python Version](https://img.shields.io/badge/python-3.11--3.15-blue)
 
 **GINSIM** is a research-grade, reproducible modelling framework designed to quantify the economic and welfare impacts of policies that restrict genetic discrimination in life insurance. It provides a policy-analysis and reviewer-auditable workflow with a primary focus on the Australian and Aotearoa New Zealand contexts.
 
@@ -89,3 +89,21 @@ This repository is designed for bit-for-bit reproducibility using JAX and determ
 **Author:** Dylan A Mordaunt
 **Affiliation:** Research Fellow, Faculty of Health, Education and Psychology, Victoria University of Wellington
 **Live App:** [https://ginsim.streamlit.app/](https://ginsim.streamlit.app/)
+
+## Development
+
+The proposed interpreter support range is Python 3.11 through 3.15. Python 3.11
+remains the configured Docker and hosted-dashboard runtime; this dependency
+candidate does not change that deployment target. Full scientific CI covers each
+interpreter, and AppTest plus local browser qualification retain Python 3.12 and
+add Python 3.15. See [the qualification record](docs/python-support-20261217.md)
+for current evidence and outstanding gates.
+
+Follow the [contribution guide](CONTRIBUTING.md) for development setup,
+focused checks and pull requests. Keep exploratory model results and
+validated policy claims distinct.
+
+## Security
+
+Follow the [security policy](SECURITY.md) to report vulnerabilities
+privately. Keep credentials and sensitive data out of public issues and pull requests.

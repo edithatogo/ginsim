@@ -1,0 +1,41 @@
+name: Container qualification
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: container-qualification-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  container-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+
+      - name: Check out candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the root Dockerfile
+        run: docker build --pull --tag ginsim:qualification .
+
+      - name: Verify supported Python and scientific imports
+        run: >-
+          docker run --rm --network none --entrypoint python
+          ginsim:qualification -c
+          "import sys; assert (3, 11) <= sys.version_info[:2] < (3, 13); import jax, numpy, numpyro"
+
+      - name: Check installed dependency consistency
+        run: docker run --rm --network none --entrypoint python ginsim:qualification -m pip check

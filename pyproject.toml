@@ -2,7 +2,7 @@
 name = "genetic-discrimination-policy-econ"
 version = "0.2.0"
 description = "JAX-first scaffold for integrated economic evaluation of genetic discrimination policy options"
-requires-python = ">=3.15, <3.16"
+requires-python = ">=3.11, <3.16"
 dependencies = [
   "jax>=0.4.25",
   "jaxlib>=0.4.25",
@@ -93,3 +93,7 @@ exclude = ["**/tests/**", "**/scripts/**", "**/external/**", ".venv", "outputs"]
 testpaths = ["tests"]
 addopts = "-v --cov=src --cov-report=xml"
 filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.uv.extra-build-dependencies]
+# dm-tree 0.1.10 builds from source for CPython 3.15. Keep build isolation.
+dm-tree = ["cmake==3.31.10"]

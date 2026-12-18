@@ -103,6 +103,16 @@ Follow the [contribution guide](CONTRIBUTING.md) for development setup,
 focused checks and pull requests. Keep exploratory model results and
 validated policy claims distinct.
 
+CI measures the existing `src/` Python code with the test suite. After all
+Python matrix jobs and their quality gates pass, the Python 3.12 report is
+validated against the tested Git source and published to Codecov through an
+isolated OIDC job. Pull-request measurements retain their actual merge-ref SHA;
+receiving-main measurements are separate. Fork pull requests retain the report
+without an authenticated upload. Coverage describes exercised source lines and
+does not establish policy-model validity, dashboard coverage or the correctness
+of research findings. A successful upload still requires provider processing and
+an exact-commit Codecov status before rollout acceptance.
+
 ## Security
 
 Follow the [security policy](SECURITY.md) to report vulnerabilities

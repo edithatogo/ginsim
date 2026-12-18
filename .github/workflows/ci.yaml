@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   test:
     name: Diamond Standard Gate (Python ${{ matrix.python-version }})
@@ -15,8 +18,14 @@ jobs:
       matrix:
         python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
 
+    outputs:
+      coverage-artifact-id: ${{ steps.coverage-artifact.outputs.artifact-id }}
+      coverage-source-sha: ${{ steps.coverage-source.outputs.source-sha }}
+
     steps:
     - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
 
     - name: Install uv
       uses: astral-sh/setup-uv@v10.4.2
@@ -43,3 +52,178 @@ jobs:
 
     - name: Run Quality Gate
       run: uv run --locked --no-sync python scripts/quality_gate.py
+
+    - name: Validate source coverage for publication
+      if: matrix.python-version == '3.12'
+      id: coverage-source
+      run: |
+        uv run --locked --no-sync python - <<'PY'
+        import hashlib
+        import json
+        import os
+        from pathlib import Path, PurePosixPath
+        import subprocess
+        import xml.etree.ElementTree as ET
+
+        root = Path.cwd().resolve()
+        source_sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+        if source_sha != os.environ["GITHUB_SHA"]:
+            raise SystemExit("coverage checkout differs from the tested event commit")
+        raw = Path("coverage.xml").read_bytes()
+        if len(raw) > 10_000_000 or b"<!DOCTYPE" in raw or b"<!ENTITY" in raw:
+            raise SystemExit("unsupported coverage XML")
+        report = ET.fromstring(raw)
+        if report.tag != "coverage" or sorted(x.tag for x in report) != ["packages", "sources"]:
+            raise SystemExit("expected a Cobertura coverage document")
+        if int(report.get("branches-valid", "0")) or int(report.get("branches-covered", "0")):
+            raise SystemExit("the current producer profile measures line coverage only")
+        sources = report.find("sources")
+        if len(sources) != 1 or sources[0].tag != "source" or len(sources[0]):
+            raise SystemExit("expected one measured source root")
+        source_root = Path(sources[0].text or "")
+        if not source_root.is_absolute():
+            source_root = root / source_root
+        if source_root.resolve() not in {root, root / "src"}:
+            raise SystemExit("unexpected measured source root")
+        source_root = source_root.resolve()
+        packages = report.find("packages")
+        classes = []
+        for package in packages:
+            if package.tag != "package" or [x.tag for x in package] != ["classes"]:
+                raise SystemExit("unexpected coverage package structure")
+            for item in package[0]:
+                if item.tag != "class" or sorted(x.tag for x in item) != ["lines", "methods"]:
+                    raise SystemExit("unexpected coverage class structure")
+                if len(item.find("methods")):
+                    raise SystemExit("unexpected Python method coverage payload")
+                classes.append(item)
+        tree = subprocess.check_output(["git", "ls-tree", "-rz", source_sha, "--", "src"])
+        tracked = {}
+        for record in tree.split(b"\0"):
+            if record:
+                metadata, name = record.split(b"\t", 1)
+                mode, kind, blob = metadata.decode().split()
+                if kind == "blob" and mode in {"100644", "100755"}:
+                    tracked[name.decode()] = blob
+        files, lines, covered, measured = set(), 0, 0, []
+        for item in classes:
+            name = item.get("filename", "")
+            relative = PurePosixPath(name)
+            if not name or relative.is_absolute() or ".." in relative.parts or "\\" in name:
+                raise SystemExit("invalid measured source path")
+            actual = source_root / relative
+            path = PurePosixPath(actual.relative_to(root).as_posix())
+            key = path.as_posix()
+            if key in files or key not in tracked or path.parts[0] != "src" or path.suffix != ".py":
+                raise SystemExit("duplicate, untracked or non-Python measured source")
+            if actual.resolve() != actual or not actual.is_file():
+                raise SystemExit("measured source is not a regular in-tree file")
+            data = actual.read_bytes()
+            blob = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+            if blob != tracked[key]:
+                raise SystemExit("measured source differs from its tested Git blob")
+            numbers, records = set(), []
+            for line in item.find("lines"):
+                if line.tag != "line" or len(line):
+                    raise SystemExit("unexpected coverage line structure")
+                if line.get("branch", "false") != "false" or "condition-coverage" in line.attrib:
+                    raise SystemExit("unexpected branch data in a line-coverage report")
+                number, hits = int(line.attrib["number"]), int(line.attrib["hits"])
+                if number < 1 or number > len(data.splitlines()) or number in numbers or hits < 0:
+                    raise SystemExit("invalid coverage line")
+                numbers.add(number)
+                records.append((number, hits))
+                lines += 1
+                covered += hits > 0
+            files.add(key)
+            measured.append((key, records))
+        if not files or not covered or not lines:
+            raise SystemExit("coverage must measure executed application source")
+        if lines != int(report.attrib["lines-valid"]) or covered != int(report.attrib["lines-covered"]):
+            raise SystemExit("coverage totals disagree with source line records")
+        # Rebuild the report so unvalidated XML attributes, text and elements
+        # cannot accompany the measured source records into provider storage.
+        rate = str(covered / lines)
+        clean = ET.Element("coverage", {"version": "ginsim-line-coverage-1",
+                           "lines-valid": str(lines), "lines-covered": str(covered),
+                           "line-rate": rate, "branches-valid": "0",
+                           "branches-covered": "0", "branch-rate": "0"})
+        ET.SubElement(ET.SubElement(clean, "sources"), "source").text = "."
+        package = ET.SubElement(ET.SubElement(clean, "packages"), "package",
+                                {"name": "src", "line-rate": rate, "branch-rate": "0"})
+        clean_classes = ET.SubElement(package, "classes")
+        for key, records in sorted(measured):
+            file_rate = str(sum(hits > 0 for _, hits in records) / len(records)) if records else "0"
+            item = ET.SubElement(clean_classes, "class", {"name": key, "filename": key,
+                                 "line-rate": file_rate, "branch-rate": "0"})
+            ET.SubElement(item, "methods")
+            clean_lines = ET.SubElement(item, "lines")
+            for number, hits in sorted(records):
+                ET.SubElement(clean_lines, "line", {"number": str(number), "hits": str(hits)})
+        output = Path(os.environ["RUNNER_TEMP"]) / "ginsim-coverage"
+        output.mkdir(exist_ok=False)
+        payload = ET.tostring(clean, encoding="utf-8", xml_declaration=True)
+        (output / "coverage.xml").write_bytes(payload)
+        receipt = {"source_sha": source_sha, "scope": "src/**/*.py", "python": "3.12",
+                   "files": len(files), "lines": lines, "covered": covered,
+                   "report_sha256": hashlib.sha256(payload).hexdigest()}
+        (output / "validation.json").write_text(json.dumps(receipt, indent=2) + "\n")
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
+            stream.write(f"source-sha={source_sha}\n")
+        print(json.dumps(receipt))
+        PY
+
+    - name: Retain validated Python source coverage
+      if: matrix.python-version == '3.12'
+      id: coverage-artifact
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: source-coverage-${{ github.run_id }}-${{ github.run_attempt }}
+        path: |
+          ${{ runner.temp }}/ginsim-coverage/coverage.xml
+          ${{ runner.temp }}/ginsim-coverage/validation.json
+        if-no-files-found: error
+        retention-days: 7
+
+  coverage-publication:
+    needs: test
+    # All existing matrix jobs must pass. Forks retain coverage without OIDC upload.
+    if: >-
+      ${{ github.event_name != 'pull_request' ||
+          github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+    - name: Download the exact validated artifact
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        artifact-ids: ${{ needs.test.outputs.coverage-artifact-id || '0' }}
+        path: ${{ runner.temp }}/ginsim-coverage
+        digest-mismatch: error
+    - name: Create empty Codecov upload workspace
+      # Files under root_dir form Codecov's source inventory. Keep artifacts outside it.
+      run: mkdir -- "${RUNNER_TEMP}/ginsim-codecov-upload"
+    - name: Publish measured source coverage through OIDC
+      uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+      with:
+        use_oidc: true
+        version: v11.3.2
+        working-directory: ${{ runner.temp }}/ginsim-codecov-upload
+        root_dir: ${{ runner.temp }}/ginsim-codecov-upload
+        files: ${{ runner.temp }}/ginsim-coverage/coverage.xml
+        disable_search: true
+        disable_file_fixes: true
+        disable_safe_directory: true
+        disable_telem: true
+        cleanup: true
+        plugins: noop
+        fail_ci_if_error: true
+        # The existing PR test matrix measures the merge ref, not the PR head.
+        override_commit: ${{ needs.test.outputs.coverage-source-sha }}
+        override_branch: ${{ github.head_ref || github.ref_name }}
+        override_pr: ${{ github.event.pull_request.number || '' }}
+        slug: ${{ github.repository }}
+        flags: python-src

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import argparse
-import datetime
+import datetime as dt
 import subprocess
 import sys
 from pathlib import Path
@@ -67,7 +67,7 @@ def main():
     )
     args = parser.parse_args()
 
-    ts = datetime.datetime.utcnow().strftime("%Y%m%dT%H%M%SZ")
+    ts = dt.datetime.utcnow().strftime("%Y%m%dT%H%M%SZ")
     base_out = Path(args.out) / ts
     base_out.mkdir(parents=True, exist_ok=True)
 

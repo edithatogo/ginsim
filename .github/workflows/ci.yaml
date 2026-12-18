@@ -14,8 +14,10 @@ jobs:
     name: Diamond Standard Gate (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12"]
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+
     outputs:
       coverage-artifact-id: ${{ steps.coverage-artifact.outputs.artifact-id }}
       coverage-source-sha: ${{ steps.coverage-source.outputs.source-sha }}
@@ -37,17 +39,25 @@ jobs:
     - name: Install dashboard runtime dependencies
       run: uv pip install -r streamlit_app/requirements.txt
 
+    - name: Verify locked dependencies and selected interpreter
+      env:
+        EXPECTED_PYTHON: ${{ matrix.python-version }}
+      run: |
+        uv sync --locked --all-extras --inexact
+        uv pip check
+        uv run --locked --no-sync python -c "import os, sys; assert sys.version_info[:2] == tuple(map(int, os.environ['EXPECTED_PYTHON'].split('.'))), sys.version"
+
     - name: Run Pytest (Generate Coverage)
-      run: uv run pytest -v --cov=src --cov-report=xml --ignore=tests/e2e/test_remote_app.py
+      run: uv run --locked --no-sync pytest -v --cov=src --cov-report=xml --ignore=tests/e2e/test_remote_app.py
 
     - name: Run Quality Gate
-      run: uv run python scripts/quality_gate.py
+      run: uv run --locked --no-sync python scripts/quality_gate.py
 
     - name: Validate source coverage for publication
       if: matrix.python-version == '3.12'
       id: coverage-source
       run: |
-        uv run python - <<'PY'
+        uv run --locked --no-sync python - <<'PY'
         import hashlib
         import json
         import os
@@ -177,7 +187,7 @@ jobs:
 
   coverage-publication:
     needs: test
-    # Both existing matrix jobs must pass. Forks retain coverage without OIDC upload.
+    # All existing matrix jobs must pass. Forks retain coverage without OIDC upload.
     if: >-
       ${{ github.event_name != 'pull_request' ||
           github.event.pull_request.head.repo.full_name == github.repository }}
@@ -193,13 +203,16 @@ jobs:
         artifact-ids: ${{ needs.test.outputs.coverage-artifact-id || '0' }}
         path: ${{ runner.temp }}/ginsim-coverage
         digest-mismatch: error
+    - name: Create empty Codecov upload workspace
+      # Files under root_dir form Codecov's source inventory. Keep artifacts outside it.
+      run: mkdir -- "${RUNNER_TEMP}/ginsim-codecov-upload"
     - name: Publish measured source coverage through OIDC
       uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
       with:
         use_oidc: true
         version: v11.3.2
-        working-directory: ${{ runner.temp }}/ginsim-coverage
-        root_dir: ${{ runner.temp }}/ginsim-coverage
+        working-directory: ${{ runner.temp }}/ginsim-codecov-upload
+        root_dir: ${{ runner.temp }}/ginsim-codecov-upload
         files: ${{ runner.temp }}/ginsim-coverage/coverage.xml
         disable_search: true
         disable_file_fixes: true

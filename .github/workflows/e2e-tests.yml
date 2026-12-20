@@ -48,7 +48,7 @@ jobs:
         uv run --locked --no-sync python -c "import os, sys; assert sys.version_info[:2] == tuple(map(int, os.environ['EXPECTED_PYTHON'].split('.'))), sys.version"
 
     - name: Run AppTest suite
-      run: uv run --locked --no-sync pytest tests/e2e/test_dashboard.py -q --tb=short
+      run: uv run --locked --no-sync pytest tests/e2e/test_dashboard.py -q --tb=short --junitxml=outputs/test-results/apptest.xml
 
     - name: Verify supported Streamlit minimum
       env:
@@ -61,14 +61,15 @@ jobs:
           playwright pytest-playwright
         uv pip check
         uv run --locked --no-sync python -c "import importlib.metadata, os, sys; assert sys.version_info[:2] == tuple(map(int, os.environ['EXPECTED_PYTHON'].split('.'))), sys.version; assert importlib.metadata.version('streamlit') == '1.55.0'"
-        uv run --locked --no-sync pytest tests/e2e/test_dashboard.py -q --tb=short
+        uv run --locked --no-sync pytest tests/e2e/test_dashboard.py -q --tb=short --junitxml=outputs/test-results/apptest-minimum.xml
 
     - name: Upload test results
       uses: actions/upload-artifact@v7
       if: always()
       with:
         name: test-results-${{ matrix.python-version }}
-        path: coverage.xml
+        path: outputs/test-results/*.xml
+        if-no-files-found: error
 
   local-browser-smoke:
     name: ${{ matrix.check-name }}

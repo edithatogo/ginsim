@@ -47,11 +47,12 @@ jobs:
         uv pip check
         uv run --locked --no-sync python -c "import os, sys; assert sys.version_info[:2] == tuple(map(int, os.environ['EXPECTED_PYTHON'].split('.'))), sys.version"
 
-    - name: Run Pytest (Generate Coverage)
-      run: uv run --locked --no-sync pytest -v --cov=src --cov-report=xml --ignore=tests/e2e/test_remote_app.py
-
     - name: Run Quality Gate
       run: uv run --locked --no-sync python scripts/quality_gate.py
+
+    - name: Run broad non-remote suite and generate coverage
+      # The final report measures the full suite; isolated E2E jobs do not gate coverage.
+      run: uv run --locked --no-sync pytest -v --cov=src --cov-report=xml --cov-fail-under=45 --ignore=tests/e2e/test_remote_app.py
 
     - name: Validate source coverage for publication
       if: matrix.python-version == '3.12'

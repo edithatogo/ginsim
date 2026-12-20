@@ -1,6 +1,6 @@
 # Study Submodule README
 
-# Genetic Discrimination Policy Study - Australia & New Zealand
+## Genetic Discrimination Policy Study - Australia & New Zealand
 
 [![License: CC-BY-4.0](https://img.shields.io/badge/License-CC--BY--4.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 
@@ -62,6 +62,7 @@ CC-BY 4.0 - See [LICENSE](LICENSE) for details.
 If you use these study results, cite the repository metadata or manuscript record that is current at the time of use. A dataset DOI placeholder should not be cited.
 
 Working citation metadata is maintained in:
+
 - `CITATION.cff`
 - `.zenodo.json`
 - `study/references/references.json`
@@ -69,6 +70,7 @@ Working citation metadata is maintained in:
 ## Access
 
 The study artefacts and model code live in the same repository. The core implementation is in:
+
 - `src/model/`
 - `streamlit_app/`
 - `configs/`

@@ -31,15 +31,20 @@ The model is calibrated against structured evidence registers, with active assum
 ## 🛠️ Quick Start (Local)
 
 1. **Create an environment** (recommended: conda or venv):
+
    ```bash
    python -m venv .venv
    source .venv/bin/activate  # Windows: .venv\Scripts\activate
    ```
+
 2. **Install dependencies**:
+
    ```bash
-   pip install -e .
+   pip install -e .[dev]
    ```
+
 3. **Run the Dashboard**:
+
    ```bash
    streamlit run streamlit_app/app.py
    ```
@@ -65,7 +70,8 @@ This repository is designed for bit-for-bit reproducibility using JAX and determ
 | **Full Policy Run** | `python -m scripts.run_meta_pipeline --n_draws 2000` |
 | **Figure Generation** | `python -m scripts.generate_figures` |
 | **Reference Audit** | `python -m scripts.validate_references --report` |
-| **Logic Verification** | `pytest tests/test_economic_logic.py` |
+| **Strict Quality Gate** | `python scripts/quality_gate.py` |
+| **Full Test Suite** | `pytest` |
 
 ## 📁 Repository Structure
 

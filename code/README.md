@@ -1,6 +1,6 @@
 # Code Submodule README
 
-# Genetic Discrimination Policy Economic Model
+## Genetic Discrimination Policy Economic Model
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
@@ -41,7 +41,7 @@ MIT License - see [LICENSE](LICENSE) for details.
 
 If you use this code, please cite:
 
-```
+```text
 Mordaunt, D. A. (2026). Genetic Discrimination Policy Economic Model [Computer software].
 https://github.com/yourusername/genetic-discrimination-policy-code
 ```

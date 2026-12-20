@@ -5,7 +5,10 @@ E2E Tests for Streamlit Dashboard (Global Benchmarking Edition)
 from pathlib import Path
 
 import pytest
+import streamlit as st
 from streamlit.testing.v1 import AppTest
+
+from src.model import pipeline
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -84,3 +87,55 @@ class TestFunctionality:
 
         assert "%" in uptake_metric.value
         assert "$" in welfare_metric.value
+
+    def test_taper_controls_both_evaluations_and_cache(self, app_test, monkeypatch):
+        """Both run paths use the selected taper, including after slider changes."""
+        evaluate = pipeline.evaluate_single_policy
+        project = pipeline.simulate_evolution
+        evaluations = []
+        projections = []
+
+        def record_evaluation(params, policy, **kwargs):
+            if not kwargs.get("is_annual", False):
+                evaluations.append((float(params.baseline_testing_uptake), policy.taper_range))
+            return evaluate(params, policy, **kwargs)
+
+        def record_projection(params, policy):
+            projections.append(policy.taper_range)
+            return project(params, policy)
+
+        monkeypatch.setattr(pipeline, "evaluate_single_policy", record_evaluation)
+        monkeypatch.setattr(pipeline, "simulate_evolution", record_projection)
+        st.cache_data.clear()
+        try:
+            app_test.run()
+            next(r for r in app_test.radio if "View mode" in r.label).set_value(
+                "Research / policy"
+            ).run()
+            next(s for s in app_test.selectbox if "Select Policy" in s.label).select(
+                "Moratorium"
+            ).run()
+            next(s for s in app_test.slider if "Taper Range" in s.label).set_value(300000).run()
+            next(b for b in app_test.button if "Run Evaluation" in b.label).click().run()
+            assert not app_test.exception
+            assert evaluations == [(0.52, 300000.0)]
+
+            next(b for b in app_test.button if "10-Year Trajectory" in b.label).click().run()
+            assert not app_test.exception
+            assert projections == [300000.0]
+
+            next(s for s in app_test.slider if "Taper Range" in s.label).set_value(450000).run()
+            next(b for b in app_test.button if "Run Evaluation" in b.label).click().run()
+            assert not app_test.exception
+            assert evaluations[-1] == (0.52, 450000.0)
+            assert len(evaluations) == 2
+
+            next(s for s in app_test.slider if "Baseline Testing Share" in s.label).set_value(
+                0.63
+            ).run()
+            next(b for b in app_test.button if "Run Evaluation" in b.label).click().run()
+            assert not app_test.exception
+            assert evaluations[-1] == (0.63, 450000.0)
+            assert len(evaluations) == 3
+        finally:
+            st.cache_data.clear()

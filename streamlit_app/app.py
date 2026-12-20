@@ -5,6 +5,7 @@ Main Dashboard - SOTA Temporal Evolution Edition.
 """
 
 import sys
+from dataclasses import asdict
 from pathlib import Path
 
 # Add project root to path
@@ -18,8 +19,9 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from src.model.module_a_behavior import compute_testing_uptake, get_standard_policies
-from src.model.parameters import load_jurisdiction_parameters
+from src.model.parameters import ModelParameters, load_jurisdiction_parameters
 from src.model.pipeline import evaluate_single_policy, simulate_evolution
+from streamlit_app.dashboard_helpers import build_evaluation_policy
 
 try:
     from streamlit_app.dashboard_ui import (
@@ -242,12 +244,10 @@ tabs = st.tabs([label for _, label in tab_order])
 tab_map = {key: tab for (key, _), tab in zip(tab_order, tabs, strict=False)}
 
 
-@st.cache_data
-def evaluate_cached(_params, policy_id, year=0):
-    policy = STANDARD_POLICIES[policy_id]
-    if policy_id == "moratorium":
-        policy = policy.model_copy(update={"taper_range": float(taper_range_val)})
-    return evaluate_single_policy(_params, policy, year=year)
+@st.cache_data(hash_funcs={ModelParameters: asdict})
+def evaluate_cached(params, policy_id, taper_range, year=0):
+    policy = build_evaluation_policy(policy_id, taper_range)
+    return evaluate_single_policy(params, policy, year=year)
 
 
 def get_params(j_name, d_lvl, m_bel, b_uptake):
@@ -292,7 +292,12 @@ with tab_map["main"]:
     with c_run:
         if st.button("🔬 Run Evaluation", type="primary", key="main_run"):
             with st.spinner(f"Executing pipeline for Year {simulation_year}..."):
-                result = evaluate_cached(params_obj, selected_policy_id, year=simulation_year)
+                result = evaluate_cached(
+                    params_obj,
+                    selected_policy_id,
+                    taper_range_val,
+                    year=simulation_year,
+                )
                 st.session_state["main_result"] = result
                 st.session_state["main_params"] = params_obj
 
@@ -300,7 +305,7 @@ with tab_map["main"]:
         with c_temp:
             if st.button("📈 Project 10-Year Trajectory", type="secondary"):
                 with st.spinner("Simulating temporal evolution..."):
-                    target_policy = STANDARD_POLICIES[selected_policy_id]
+                    target_policy = build_evaluation_policy(selected_policy_id, taper_range_val)
                     history_bundle = simulate_evolution(params_obj, target_policy)
                     st.session_state["temporal_history"] = history_bundle["annual"]
                     st.session_state["aggregate_result"] = history_bundle["aggregate"]
@@ -533,7 +538,7 @@ with tab_map["bench"]:
                     pid = "moratorium"
                 if c == "Canada":
                     pid = "ban"
-                r = evaluate_cached(p, pid)
+                r = evaluate_cached(p, pid, taper_range_val)
                 val = (
                     float(r.equity_weighted_welfare)
                     if use_equity_weights

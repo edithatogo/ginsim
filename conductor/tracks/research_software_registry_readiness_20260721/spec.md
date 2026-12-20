@@ -23,4 +23,3 @@ Parent: [#17](https://github.com/edithatogo/ginsim/issues/17)
 ## Acceptance
 
 The planning structure is complete when all subissues are linked, project-visible, and traceable from this track. Individual registry deliverables close only with authoritative evidence or a documented ineligibility decision.
-

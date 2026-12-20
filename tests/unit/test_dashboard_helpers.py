@@ -2,7 +2,27 @@
 Unit tests for dashboard helper functions.
 """
 
-from streamlit_app.dashboard_helpers import evaluate_sandbox_policy
+import pytest
+
+from src.model.module_a_behavior import get_standard_policies
+from streamlit_app.dashboard_helpers import build_evaluation_policy, evaluate_sandbox_policy
+
+
+def test_evaluation_policy_applies_custom_taper_without_changing_standard():
+    standard = get_standard_policies()["moratorium"]
+
+    policy = build_evaluation_policy("moratorium", 350000.0)
+
+    assert policy.taper_range == 350000.0
+    assert policy.sum_insured_caps == standard.sum_insured_caps
+    assert get_standard_policies()["moratorium"].taper_range == standard.taper_range
+
+
+@pytest.mark.parametrize("policy_id", ["status_quo", "ban"])
+def test_taper_control_only_changes_moratorium(policy_id):
+    policy = build_evaluation_policy(policy_id, 350000.0)
+
+    assert policy.taper_range == get_standard_policies()[policy_id].taper_range
 
 
 def test_evaluate_sandbox_policy_runs_through_core_pipeline():

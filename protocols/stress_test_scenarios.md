@@ -8,6 +8,7 @@
 ## Overview
 
 Stress tests verify model behavior under extreme parameter values. Expected behaviors:
+
 - No crashes or errors
 - Logical consistency (monotonicity where expected)
 - Bounds respected (no negative values where inappropriate)
@@ -22,6 +23,7 @@ Stress tests verify model behavior under extreme parameter values. Expected beha
 **Purpose:** Test upper bound of testing behavior
 
 **Parameters:**
+
 ```yaml
 module_a:
   baseline_testing_uptake: 1.0  # 100%
@@ -30,12 +32,14 @@ module_a:
 ```
 
 **Expected outcomes:**
+
 - Maximum clinical benefits (all eligible individuals tested)
 - No welfare loss from deterrence
 - Maximum adverse selection pressure (if information used)
 - No incremental policy benefit (already at ceiling)
 
 **Validation checks:**
+
 - [ ] Model runs without errors
 - [ ] Clinical outputs at theoretical maximum
 - [ ] No negative premiums or costs
@@ -48,6 +52,7 @@ module_a:
 **Purpose:** Test lower bound of information asymmetry
 
 **Parameters:**
+
 ```yaml
 module_c:
   adverse_selection_elasticity: 0.0    # No response to information
@@ -56,11 +61,13 @@ module_c:
 ```
 
 **Expected outcomes:**
+
 - No premium divergence by risk status
 - No welfare loss from adverse selection
 - Policy interventions have minimal impact (no market failure)
 
 **Validation checks:**
+
 - [ ] Model runs without errors
 - [ ] Premiums identical across risk groups
 - [ ] Policy incremental benefits near zero
@@ -73,6 +80,7 @@ module_c:
 **Purpose:** Test upper bound of policy effectiveness
 
 **Parameters:**
+
 ```yaml
 enforcement:
   enforcement_effectiveness: 1.0  # 100% compliance
@@ -80,11 +88,13 @@ enforcement:
 ```
 
 **Expected outcomes:**
+
 - Maximum policy effectiveness
 - No proxy substitution (perfect enforcement)
 - Maximum welfare gains from policy
 
 **Validation checks:**
+
 - [ ] Model runs without errors
 - [ ] Policy effects at theoretical maximum
 - [ ] No violations or complaints generated
@@ -97,6 +107,7 @@ enforcement:
 **Purpose:** Test lower bound of policy effectiveness
 
 **Parameters:**
+
 ```yaml
 enforcement:
   enforcement_effectiveness: 0.0  # No compliance
@@ -104,11 +115,13 @@ enforcement:
 ```
 
 **Expected outcomes:**
+
 - No policy effectiveness (same as no policy)
 - Maximum discrimination (unchecked)
 - Maximum welfare losses
 
 **Validation checks:**
+
 - [ ] Model runs without errors
 - [ ] Policy effects near zero
 - [ ] Outcomes similar to no-policy baseline
@@ -121,6 +134,7 @@ enforcement:
 **Purpose:** Test upper bound of proxy accuracy
 
 **Parameters:**
+
 ```yaml
 module_d:
   family_history_sensitivity: 1.0    # Perfect prediction
@@ -128,11 +142,13 @@ module_d:
 ```
 
 **Expected outcomes:**
+
 - No loss of underwriting accuracy
 - Minimal adverse selection even without genetic info
 - Policy effects minimal (proxies work perfectly)
 
 **Validation checks:**
+
 - [ ] Model runs without errors
 - [ ] Underwriting accuracy maintained
 - [ ] Premium divergence minimal
@@ -145,6 +161,7 @@ module_d:
 **Purpose:** Test lower bound of proxy accuracy
 
 **Parameters:**
+
 ```yaml
 module_d:
   family_history_sensitivity: 0.0    # No prediction
@@ -152,11 +169,13 @@ module_d:
 ```
 
 **Expected outcomes:**
+
 - Maximum loss of underwriting accuracy
 - Maximum adverse selection (without genetic info)
 - Maximum policy effects
 
 **Validation checks:**
+
 - [ ] Model runs without errors
 - [ ] Underwriting accuracy severely degraded
 - [ ] Large premium divergence
@@ -169,6 +188,7 @@ module_d:
 ### Scenario G: Best Case (Maximum Policy Benefit)
 
 **Combination:**
+
 - 100% enforcement (Scenario C)
 - 0% proxy substitution (Scenario F)
 - High baseline deterrence
@@ -180,6 +200,7 @@ module_d:
 ### Scenario H: Worst Case (Minimum Policy Benefit)
 
 **Combination:**
+
 - 0% enforcement (Scenario D)
 - 100% proxy substitution (Scenario E)
 - Low baseline deterrence

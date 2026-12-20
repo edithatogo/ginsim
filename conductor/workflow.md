@@ -4,4 +4,3 @@
 2. Preserve existing behavior and repository-specific validation.
 3. Record authoritative evidence for external registry actions.
 4. Keep externally gated work open until independently observable.
-

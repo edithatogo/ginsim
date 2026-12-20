@@ -207,3 +207,24 @@ jobs:
     - name: Create empty Codecov upload workspace
       # Files under root_dir form Codecov's source inventory. Keep artifacts outside it.
       run: mkdir -- "${RUNNER_TEMP}/ginsim-codecov-upload"
+    - name: Publish measured source coverage through OIDC
+      uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+      with:
+        use_oidc: true
+        version: v11.3.2
+        working-directory: ${{ runner.temp }}/ginsim-codecov-upload
+        root_dir: ${{ runner.temp }}/ginsim-codecov-upload
+        files: ${{ runner.temp }}/ginsim-coverage/coverage.xml
+        disable_search: true
+        disable_file_fixes: true
+        disable_safe_directory: true
+        disable_telem: true
+        cleanup: true
+        plugins: noop
+        fail_ci_if_error: true
+        # The existing PR test matrix measures the merge ref, not the PR head.
+        override_commit: ${{ needs.test.outputs.coverage-source-sha }}
+        override_branch: ${{ github.head_ref || github.ref_name }}
+        override_pr: ${{ github.event.pull_request.number || '' }}
+        slug: ${{ github.repository }}
+        flags: python-src

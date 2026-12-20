@@ -1,14 +1,11 @@
-# Project Context
+# Conductor Project Index
 
-## Definition
-- [Product Definition](./product.md)
-- [Product Guidelines](./product-guidelines.md)
-- [Tech Stack](./tech-stack.md)
-
-## Workflow
+## Context
+- [Product](./product.md)
+- [Product guidelines](./product-guidelines.md)
+- [Technology](./tech-stack.md)
 - [Workflow](./workflow.md)
-- [Code Style Guides](./code_styleguides/)
+- [Python code style](./code_styleguides/python.md)
 
 ## Management
-- [Tracks Registry](./tracks.md)
-- [Tracks Directory](./tracks/)
+- [Tracks](./tracks.md)

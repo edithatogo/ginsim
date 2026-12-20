@@ -15,6 +15,9 @@ from src.utils.logging_config import setup_logging
 
 setup_logging(level="INFO")
 
+# A successful gate always writes coverage.xml in the repository root.
+UV_RUN = ["uv", "run", "--locked", "--no-sync"]
+
 RUFF_TARGETS = ["src", "streamlit_app", "tests", "gin-sim", "scripts", "noxfile.py"]
 PYRIGHT_TARGETS = ["src"]
 PYTEST_ARGS = [
@@ -66,17 +69,17 @@ def require_success(check: Check) -> None:
 def main():
     logger.info("=== Diamond Standard Quality Gate ===")
     checks = [
-        Check("Ruff format", ["uv", "run", "ruff", "format", "--check", *RUFF_TARGETS]),
-        Check("Ruff lint", ["uv", "run", "ruff", "check", *RUFF_TARGETS]),
-        Check("Pyright", ["uv", "run", "pyright", *PYRIGHT_TARGETS]),
+        Check("Ruff format", [*UV_RUN, "ruff", "format", "--check", *RUFF_TARGETS]),
+        Check("Ruff lint", [*UV_RUN, "ruff", "check", *RUFF_TARGETS]),
+        Check("Pyright", [*UV_RUN, "pyright", *PYRIGHT_TARGETS]),
         Check(
             "Pytest fast suite",
             [
-                "uv",
-                "run",
+                *UV_RUN,
                 "pytest",
                 "--cov=src",
                 "--cov-report=xml",
+                f"--cov-fail-under={MIN_COVERAGE:g}",
                 "--cov-report=term-missing:skip-covered",
                 *PYTEST_ARGS,
             ],

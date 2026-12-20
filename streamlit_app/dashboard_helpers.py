@@ -11,6 +11,14 @@ from src.model.pipeline import PolicyEvaluationResult, evaluate_single_policy
 _SANDBOX_PENALTY_MAX = 1_000_000.0
 
 
+def build_evaluation_policy(policy_id: str, taper_range: float) -> PolicyConfig:
+    """Apply dashboard policy controls consistently to all evaluation paths."""
+    policy = get_standard_policies()[policy_id]
+    if policy_id == "moratorium":
+        policy = policy.model_copy(update={"taper_range": float(taper_range)})
+    return policy
+
+
 def build_sandbox_policy(
     enforcement_strength: float,
     penalty_rate: float,

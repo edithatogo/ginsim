@@ -12,16 +12,17 @@ jobs:
       GDPE_REMOTE_DASHBOARD_URL: https://ginsim.streamlit.app
       GDPE_REMOTE_DASHBOARD_TIMEOUT_MS: "420000"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
-          python-version: '3.11'
+          python-version: '3.15'
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@v10.4.2
         with:
+          python-version: '3.15'
           enable-cache: true
 
       - name: Install dependencies
@@ -31,7 +32,7 @@ jobs:
         run: uv pip install -r streamlit_app/requirements.txt playwright pytest-playwright
 
       - name: Install Playwright browser
-        run: uv run playwright install --with-deps chromium
+        run: uv run --locked --no-sync playwright install --with-deps chromium
 
       - name: Run Remote E2E Tests
-        run: uv run pytest tests/e2e/test_remote_app.py -q --tb=short
+        run: uv run --locked --no-sync pytest tests/e2e/test_remote_app.py -q --tb=short

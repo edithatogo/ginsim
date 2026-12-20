@@ -1,12 +1,11 @@
 import sys
+from pathlib import Path
 
 from loguru import logger
 
 
-def setup_logging(level: str = "INFO", log_file: str = "outputs/logs/run.log"):
-    """
-    Configures loguru logging with a standard research-grade format.
-    """
+def setup_logging(level: str = "INFO", log_file: str | Path | None = None):
+    """Configure console logging, adding a file sink only when explicitly requested."""
     # Remove default handler
     logger.remove()
 
@@ -17,16 +16,14 @@ def setup_logging(level: str = "INFO", log_file: str = "outputs/logs/run.log"):
         level=level,
     )
 
-    # File handler
-    logger.add(
-        log_file,
-        format="{time:YYYY-MM-DD HH:mm:ss} | {level: <8} | {name}:{function}:{line} - {message}",
-        level=level,
-        rotation="10 MB",
-    )
+    if log_file is not None:
+        log_path = Path(log_file)
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        logger.add(
+            log_path,
+            format="{time:YYYY-MM-DD HH:mm:ss} | {level: <8} | {name}:{function}:{line} - {message}",
+            level=level,
+            rotation="10 MB",
+        )
 
     return logger
-
-
-# Default setup
-setup_logging()

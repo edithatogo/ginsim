@@ -33,7 +33,7 @@ def main():
     with open(manuscript_path, encoding="utf-8") as f:
         text = f.read()
 
-    # Match patterns like [@key] or @key
+    # Match Pandoc citation identifiers, with or without surrounding brackets.
     cite_keys = set(re.findall(r"@([a-zA-Z0-9_:-]+)", text))
     logger.info(f"Found {len(cite_keys)} unique citations in manuscript.")
 

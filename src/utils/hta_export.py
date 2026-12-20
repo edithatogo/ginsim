@@ -7,7 +7,7 @@ enabling auditable replication and cross-platform integration.
 
 from __future__ import annotations
 
-import datetime
+import datetime as dt
 import json
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -41,7 +41,7 @@ class HTAExporter:
 
         # 1. Prepare Metadata
         metadata = {
-            "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+            "timestamp": dt.datetime.utcnow().isoformat() + "Z",
             "jurisdiction": result.jurisdiction,
             "policy_name": result.policy_name,
             "engine": "GINSIM-JAX",

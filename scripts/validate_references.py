@@ -17,21 +17,14 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-# Add project root to path
-project_root = Path(__file__).parent.parent
-sys.path.insert(0, str(project_root))
-
 from loguru import logger
-
-from src.utils.logging_config import setup_logging
-
-setup_logging(level="INFO")
 
 SCAN_PATTERNS = ("*.md", "*.tex", "*.py", "*.yaml", "*.yml", "*.json")
 SKIP_PARTS = {
     ".git",
     ".venv",
     "outputs",
+    "local_only",
     "__pycache__",
     ".pytest_cache",
     ".mypy_cache",
@@ -87,28 +80,46 @@ class ValidationReport:
         return "\n".join(lines)
 
     def detailed_report(self) -> str:
-        lines = [self.summary(), ""]
+        lines = [
+            "# Reference validation report",
+            "",
+            "| Measure | Count |",
+            "| --- | --- |",
+            f"| Canonical references | {self.references_count} |",
+            f"| Files scanned | {self.files_scanned} |",
+            f"| Raw keys found | {self.raw_keys_count} |",
+            f"| Resolved canonical keys | {len(self.resolved_keys)} |",
+            f"| Internal-only keys allowed | {len(self.internal_only_keys)} |",
+            f"| Unresolved keys | {len(self.unresolved_keys)} |",
+            f"| Unused canonical references | {len(self.unused_reference_ids)} |",
+            f"| Broken alias targets | {len(self.missing_alias_targets)} |",
+            "",
+        ]
 
         if self.unresolved_keys:
             lines.append("## Unresolved keys")
+            lines.append("")
             for key in sorted(self.unresolved_keys):
                 lines.append(f"- `{key}`")
             lines.append("")
 
         if self.missing_alias_targets:
             lines.append("## Broken alias targets")
+            lines.append("")
             for alias, target in sorted(self.missing_alias_targets.items()):
                 lines.append(f"- `{alias}` -> `{target}` (missing canonical ID)")
             lines.append("")
 
         if self.internal_only_keys:
             lines.append("## Internal-only allowed keys")
+            lines.append("")
             for key in sorted(self.internal_only_keys):
                 lines.append(f"- `{key}`")
             lines.append("")
 
         if self.unused_reference_ids:
             lines.append("## Unused canonical references")
+            lines.append("")
             for ref_id in sorted(self.unused_reference_ids):
                 lines.append(f"- `{ref_id}`")
             lines.append("")
@@ -169,7 +180,7 @@ class ReferenceValidator:
             for pattern in YAML_PATTERNS:
                 for match in re.findall(pattern, text):
                     cleaned = match.strip()
-                    if cleaned and cleaned.lower() != "key":
+                    if cleaned:
                         keys.add(cleaned)
         return keys
 
@@ -180,7 +191,7 @@ class ReferenceValidator:
         return [part.strip() for part in re.split(r"\s+\+\s+", normalized) if part.strip()]
 
     def resolve_key(self, key: str, report: ValidationReport) -> None:
-        if not key or key.lower() == "key":
+        if not key:
             return
 
         if key in self.reference_ids:

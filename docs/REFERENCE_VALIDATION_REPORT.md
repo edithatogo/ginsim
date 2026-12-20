@@ -1,23 +1,22 @@
-============================================================
-REFERENCE VALIDATION REPORT
-============================================================
-Canonical references: 33
-Files scanned: 378
-Raw keys found: 20
-Resolved canonical keys: 11
-Internal-only keys allowed: 1
-Unresolved keys: 1
-Unused canonical references: 22
-Broken alias targets: 0
-============================================================
+# Reference validation report
 
-## Unresolved keys
-- `key`
+| Measure | Count |
+| --- | --- |
+| Canonical references | 33 |
+| Files scanned | 188 |
+| Raw keys found | 18 |
+| Resolved canonical keys | 11 |
+| Internal-only keys allowed | 1 |
+| Unresolved keys | 0 |
+| Unused canonical references | 22 |
+| Broken alias targets | 0 |
 
 ## Internal-only allowed keys
+
 - `Authors' analysis based on policy documents`
 
 ## Unused canonical references
+
 - `akerlof1970`
 - `arrow1963`
 - `binmore2017`

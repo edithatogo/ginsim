@@ -53,6 +53,8 @@ coverage.xml
 *.tmp
 temp/
 .tmp_streamlit_deploy_check/
+/$null
+/hta_dossier.json
 
 # Binary files (Office documents, PDFs)
 *.docx
@@ -75,8 +77,10 @@ local_only/
 .hypothesis/
 .streamlit/config.toml
 
+# Local workflow state; public Conductor plans remain version controlled
+/conductor/setup_state.json
+
 # Legacy exclusions (for safety)
-conductor/
 context/reflexive_journal/
 docs/expert_reviews/
 docs/EXTERNAL_VALIDATION_ACTION_LOG.md

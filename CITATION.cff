@@ -3,13 +3,15 @@ message: "If you use this software, please cite it as below."
 authors:
   - family-names: "Mordaunt"
     given-names: "Dylan A"
-    orcid: "https://orcid.org/0000-0000-0000-0000"
+    orcid: "https://orcid.org/0000-0002-9775-0603"
 title: "GINSIM: Genetic Information Non-Discrimination Policy Integrated Economic Evaluation"
 version: 0.3.0
-doi: 10.5281/zenodo.1234567
 date-released: 2026-03-08
 url: "https://github.com/edithatogo/ginsim"
 repository-code: "https://github.com/edithatogo/ginsim"
+repository: "https://github.com/edithatogo/ginsim"
+license: MIT
+type: software
 keywords:
   - health economics
   - genetic discrimination

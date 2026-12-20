@@ -190,35 +190,42 @@ def get_standard_policies() -> dict[str, PolicyConfig]:
 
 
 def compare_policies(
-    params: Any,
+    params: ModelParameters | dict[str, PolicyEvaluationResult],
     baseline_name: str = "status_quo",
     reform_name: str | None = None,
-) -> dict[str, Any] | Any:
-    """Compare two policies and return delta metrics."""
-    if isinstance(params, dict) and "status_quo" in params:
-        typed_params = cast(dict[str, PolicyEvaluationResult], params)
-        res_base = typed_params[baseline_name]
-        results = {}
-        for name, res in typed_params.items():
-            if name == baseline_name:
-                continue
-            results[name] = {
-                "uptake_delta": float(res.testing_uptake - res_base.testing_uptake),
-                "welfare_delta": float(res.welfare_impact - res_base.welfare_impact),
-                "compliance_delta": float(res.compliance_rate - res_base.compliance_rate),
-                "welfare_change": float(res.welfare_impact - res_base.welfare_impact),
-            }
-        return results if reform_name is None else results.get(reform_name)
+) -> dict[str, float] | dict[str, dict[str, float]]:
+    """Return reform-minus-baseline deltas from parameters or evaluated results.
 
-    # Parameters mode
-    typed_params = cast(ModelParameters, params)
-    res_base = evaluate_single_policy(typed_params, get_standard_policies()["status_quo"])
-    return {
-        "uptake_delta": 0.0,
-        "welfare_delta": 0.0,
-        "compliance_delta": 0.0,
-        "welfare_change": 0.0,
-    }
+    With no reform name, compare every other policy with the requested baseline.
+    Unknown policy names raise ``KeyError`` in either input mode.
+    """
+    if isinstance(params, dict):
+        evaluations = params
+    else:
+        policies = get_standard_policies()
+        names = [baseline_name, reform_name] if reform_name is not None else list(policies)
+        selected_policies = {name: policies[name] for name in names}
+        evaluations = {}
+        for name, policy in selected_policies.items():
+            evaluations[name] = evaluate_single_policy(params, policy)
+
+    res_base = evaluations[baseline_name]
+    reform_names = (
+        [reform_name]
+        if reform_name is not None
+        else [name for name in evaluations if name != baseline_name]
+    )
+    comparisons = {}
+    for name in reform_names:
+        result = evaluations[name]
+        welfare_delta = float(result.welfare_impact - res_base.welfare_impact)
+        comparisons[name] = {
+            "uptake_delta": float(result.testing_uptake - res_base.testing_uptake),
+            "welfare_delta": welfare_delta,
+            "compliance_delta": float(result.compliance_rate - res_base.compliance_rate),
+            "welfare_change": welfare_delta,
+        }
+    return comparisons[reform_name] if reform_name is not None else comparisons
 
 
 def generate_policy_summary(result: Any) -> str:

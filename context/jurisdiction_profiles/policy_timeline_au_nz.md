@@ -17,7 +17,7 @@
 
 ## Australia Policy Timeline
 
-```
+```text
 2019 ──────────────────────────────────────────────────────────────►
   │
   ├─ Jul 2019: FSC Moratorium commences
@@ -72,7 +72,7 @@
 
 ## New Zealand Policy Timeline
 
-```
+```text
 1993 ──────────────────────────────────────────────────────────────►
   │
   ├─ 1993: Human Rights Act enacted
@@ -181,11 +181,13 @@
 ## Data Sources for Timeline
 
 ### Australia
+
 - Financial Services Council. (2019). Standard 6.3: Genetic Testing Moratorium.
 - Joint Committee on Corporations and Financial Services. (2023). Inquiry into genetic discrimination and life insurance.
 - Taylor, J. et al. (2021). Genetic discrimination in Australia: Case studies. Journal of Law and Medicine, 28, 712-725.
 
 ### New Zealand
+
 - Human Rights Commission. (2020). Genetic Discrimination Inquiry Report.
 - New Zealand Insurance Council. (2022). Statement on genetic testing and insurance.
 - Human Rights Act 1993 (NZ), s21.

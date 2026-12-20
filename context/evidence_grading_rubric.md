@@ -3,6 +3,7 @@
 Adapted from the GRADE framework for policy modelling contexts.
 
 ## Purpose
+
 This rubric guides systematic evaluation of evidence quality when populating evidence registers and converting evidence to prior distributions.
 
 ---
@@ -54,6 +55,7 @@ This rubric guides systematic evaluation of evidence quality when populating evi
 ### 5. Risk of Bias
 
 Assess using domain-specific tools:
+
 - **RCTs:** Cochrane Risk of Bias 2
 - **Observational studies:** ROBINS-I
 - **Surveys:** AAPOR standards
@@ -87,16 +89,19 @@ Combine domain assessments:
 ## Application to Prior Distributions
 
 ### High Quality Evidence
+
 - Use informative priors with narrow variance
 - Center prior on point estimate from meta-analysis
 - Example: `Normal(μ=0.15, σ=0.03)` for testing uptake elasticity
 
 ### Moderate Quality Evidence
+
 - Use weakly informative priors
 - Wider variance to reflect uncertainty
 - Example: `Normal(μ=0.15, σ=0.10)`
 
 ### Low/Very Low Quality Evidence
+
 - Use diffuse priors or expert elicitation
 - Consider multiple priors in sensitivity analysis
 - Example: `Normal(μ=0.15, σ=0.25)` or uniform bounds

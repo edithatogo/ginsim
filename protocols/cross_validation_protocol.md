@@ -47,7 +47,7 @@ Compare model outputs to existing published studies to assess external validity 
 
 ### Search Terms
 
-```
+```text
 ("genetic discrimination" OR "genetic testing" OR "predictive genetic testing")
 AND
 ("insurance" OR "life insurance" OR "adverse selection")
@@ -70,6 +70,7 @@ Based on preliminary literature review, the following studies are candidates for
 **Relevance:** Theoretical model of adverse selection in insurance markets with genetic information
 
 **Comparable outputs:**
+
 - Adverse selection magnitude (premium divergence)
 - Welfare effects
 
@@ -84,6 +85,7 @@ Based on preliminary literature review, the following studies are candidates for
 **Relevance:** Systematic review of genetic discrimination experiences
 
 **Comparable outputs:**
+
 - Proportion reporting insurance concerns
 - Testing avoidance rates
 
@@ -98,6 +100,7 @@ Based on preliminary literature review, the following studies are candidates for
 **Relevance:** Australian case series on genetic discrimination experiences
 
 **Comparable outputs:**
+
 - Complaint rates
 - Discrimination prevalence
 
@@ -112,6 +115,7 @@ Based on preliminary literature review, the following studies are candidates for
 **Relevance:** Empirical analysis of insurance market responses
 
 **Comparable outputs:**
+
 - Demand elasticity for high-risk individuals
 - Take-up changes post-positive test
 
@@ -126,6 +130,7 @@ Based on preliminary literature review, the following studies are candidates for
 **Relevance:** Policy analysis with quantitative estimates
 
 **Comparable outputs:**
+
 - Proxy substitution rates
 - Overall welfare impacts
 
@@ -206,6 +211,7 @@ Model passes cross-validation if:
 **Report:** `docs/CROSS_VALIDATION_REPORT.md`
 
 **Contents:**
+
 1. Search results (PRISMA flow diagram)
 2. Study characteristics table
 3. Comparison tables (study vs. model)

@@ -31,15 +31,20 @@ The model is calibrated against structured evidence registers, with active assum
 ## 🛠️ Quick Start (Local)
 
 1. **Create an environment** (recommended: conda or venv):
+
    ```bash
    python -m venv .venv
    source .venv/bin/activate  # Windows: .venv\Scripts\activate
    ```
+
 2. **Install dependencies**:
+
    ```bash
    pip install -e .[dev]
    ```
+
 3. **Run the Dashboard**:
+
    ```bash
    streamlit run streamlit_app/app.py
    ```

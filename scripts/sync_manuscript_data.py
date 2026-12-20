@@ -43,6 +43,7 @@ def main():
             manifest[f"{prefix}_COMPLIANCE"] = f"{float(res.compliance_rate):.4f}"
 
     # Save manifest
+    OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=2)
 

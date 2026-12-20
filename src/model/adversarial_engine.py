@@ -5,8 +5,6 @@ Uses JAX and Optax to find the "Worst-Case Scenario" parameter combinations
 that collapse a given policy's economic performance.
 """
 
-from __future__ import annotations
-
 from functools import partial
 from typing import Any, NamedTuple
 
@@ -64,7 +62,7 @@ def parameter_mapping(
     risk_high = jnp.minimum(risk_high, 0.8)
 
     elasticity_high = -jax.nn.softplus(theta.get("demand_elasticity_high_risk", 0.0))
-    as_elasticity = -jax.nn.softplus(theta.get("adverse_selection_elasticity", 0.0))
+    as_elasticity = jax.nn.softplus(theta.get("adverse_selection_elasticity", 0.0))
 
     loading = jax.nn.sigmoid(theta.get("baseline_loading", 0.0)) * 1.0
     mor_effect = jax.nn.sigmoid(theta.get("moratorium_effect", 0.0))
@@ -201,8 +199,8 @@ class AdversarialEngine:
             theta, opt_state = state
             loss, grads = jax.value_and_grad(obj_fn)(theta)
             updates, opt_state = optimizer.update(grads, opt_state)
-            theta = optax.apply_updates(theta, updates)
-            return (theta, opt_state), (theta, loss)
+            next_theta = optax.apply_updates(theta, updates)
+            return (next_theta, opt_state), (theta, loss)
 
         init_state = (initial_theta, opt_state)
 

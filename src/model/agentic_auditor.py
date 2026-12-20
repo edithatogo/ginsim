@@ -122,21 +122,19 @@ class AgenticAuditor:
             )
 
         for pid, pdata in self.personas.items():
-            w = pdata.get("weighting", {}).copy()
-
             if previous_verdicts:
                 my_prev = previous_verdicts[pid].subjective_welfare
-                shift = (consensus_mean - my_prev) * 0.1
+                score = my_prev + (consensus_mean - my_prev) * 0.1
             else:
-                shift = 0.0
-
-            score = (
-                float(result.consumer_surplus) * w.get("consumer_surplus", 0.0)
-                + float(result.producer_surplus) * w.get("producer_surplus", 0.0)
-                + float(result.health_benefits) * w.get("health_benefits", 0.0)
-                + float(result.fiscal_impact) * w.get("fiscal_impact", 0.0)
-                + float(result.research_externalities) * w.get("research_externalities", 0.0)
-            ) + shift
+                w = pdata.get("weighting", {}).copy()
+                # The DCBA ledger stores research externalities as positive losses.
+                score = (
+                    float(result.consumer_surplus) * w.get("consumer_surplus", 0.0)
+                    + float(result.producer_surplus) * w.get("producer_surplus", 0.0)
+                    + float(result.health_benefits) * w.get("health_benefits", 0.0)
+                    + float(result.fiscal_impact) * w.get("fiscal_impact", 0.0)
+                    - float(result.research_externalities) * w.get("research_externalities", 0.0)
+                )
 
             feedback = self._generate_simulated_feedback(pid, score, result)
 
@@ -206,7 +204,7 @@ class AgenticAuditor:
             concerns.append("Negative fiscal impact detected; unsustainable public cost.")
         if pid == "lancet" and float(result.health_benefits) < 10:
             concerns.append("Marginal health gains; policy may not justify clinical overhead.")
-        if pid == "nature" and float(result.research_externalities) < 0:
+        if pid == "nature" and float(result.research_externalities) > 0:
             concerns.append("Scientific data loss due to privacy restrictions.")
         if pid == "watchdog" and float(result.consumer_surplus) < 0:
             concerns.append("Consumers are worse off under this regime.")

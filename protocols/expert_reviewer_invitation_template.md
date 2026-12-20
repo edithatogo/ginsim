@@ -38,6 +38,7 @@ I am seeking your expertise to review the **model structure and assumptions** fo
 ### Review Package
 
 The review package includes:
+
 - Model structure documentation (~25 pages)
 - Evidence registers (Australia + New Zealand)
 - Calibration configurations

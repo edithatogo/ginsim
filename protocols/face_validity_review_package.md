@@ -36,7 +36,7 @@ What are the net social impacts of alternative policy regimes restricting the us
 
 **Six interconnected modules:**
 
-```
+```text
 Policy Rules → Module A (Behavior) → Module B (Clinical)
                     ↓
             Module C (Insurance Equilibrium)
@@ -62,11 +62,13 @@ Policy Rules → Module A (Behavior) → Module B (Clinical)
 **Approach:** Full probabilistic Bayesian decision analysis
 
 **Uncertainty propagation:**
+
 - Priors from evidence registers (GRADE-quality assessed)
 - MCMC sampling (NumPyro/BlackJAX)
 - Common random numbers for policy contrasts
 
 **Outputs:**
+
 - Posterior distributions for all outcomes
 - EVPI/EVPPI for research prioritization
 - Cost-effectiveness acceptability curves
@@ -312,12 +314,14 @@ Policy Rules → Module A (Behavior) → Module B (Clinical)
 **Affiliation:**
 
 **Expertise area:**
+
 - [ ] Health economics
 - [ ] Insurance markets / actuarial science
 - [ ] Genetic policy / law
 - [ ] Other: _________
 
 **Conflict of interest declaration:**
+
 - [ ] No conflicts to declare
 - [ ] Potential conflicts (please specify): _________
 

@@ -1,6 +1,7 @@
 # Model Validation and Verification Protocol
 
 ## Purpose
+
 Establish systematic validation procedures to ensure model credibility, transparency, and fitness for policy advice.
 
 ---
@@ -25,6 +26,7 @@ Adapted from ISPOR-SMDM Modeling Good Practices and ASME V&V 40 for computationa
 **Reviewers:** 2-3 independent experts in health economics, insurance markets, or genetic policy
 
 #### Model Structure Review
+
 - [ ] Causal pathways are plausible and evidence-based
 - [ ] Key feedback loops are represented (adverse selection, testing behaviour)
 - [ ] Time horizons are appropriate for the policy question
@@ -32,12 +34,14 @@ Adapted from ISPOR-SMDM Modeling Good Practices and ASME V&V 40 for computationa
 - [ ] Policy levers map to realistic interventions
 
 #### Assumption Review
+
 - [ ] All assumptions are explicitly documented
 - [ ] Assumptions are justified with evidence or clearly labeled as necessary simplifications
 - [ ] Alternative assumptions are noted for sensitivity analysis
 - [ ] Assumptions are consistent with published literature
 
 #### Parameter Review
+
 - [ ] Parameter values are sourced from evidence register
 - [ ] Uncertainty ranges are justified
 - [ ] Correlations between parameters are considered
@@ -90,6 +94,7 @@ Adapted from ISPOR-SMDM Modeling Good Practices and ASME V&V 40 for computationa
 **Purpose:** Ensure the code implements the intended model correctly.
 
 #### Unit Tests
+
 - [ ] Policy schema validation (Pydantic)
 - [ ] Config loading and validation
 - [ ] Random seed reproducibility
@@ -97,11 +102,13 @@ Adapted from ISPOR-SMDM Modeling Good Practices and ASME V&V 40 for computationa
 - [ ] Boundary condition handling
 
 #### Integration Tests
+
 - [ ] End-to-end pipeline execution
 - [ ] Data flow between modules
 - [ ] Output file generation and format
 
 #### Numerical Tests
+
 - [ ] Equilibrium solver convergence
 - [ ] MCMC convergence diagnostics (R-hat < 1.1)
 - [ ] Gradient checking (if using VI)
@@ -183,6 +190,7 @@ Compare to published modelling studies:
 ### One-Way Sensitivity
 
 For each key parameter:
+
 - Vary ±25% from base case (or use confidence interval bounds)
 - Record impact on primary outcomes
 - Generate tornado diagram
@@ -202,6 +210,7 @@ For each key parameter:
 ### Scenario Analysis
 
 Test alternative structural assumptions:
+
 - [ ] High vs low deterrence scenarios
 - [ ] Competitive vs concentrated market structure
 - [ ] Strong vs weak enforcement

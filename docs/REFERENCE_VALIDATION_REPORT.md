@@ -3,7 +3,7 @@
 | Measure | Count |
 | --- | --- |
 | Canonical references | 33 |
-| Files scanned | 188 |
+| Files scanned | 189 |
 | Raw keys found | 18 |
 | Resolved canonical keys | 11 |
 | Internal-only keys allowed | 1 |

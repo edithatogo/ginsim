@@ -8,19 +8,29 @@ on:
 
 jobs:
   apptest:
+    name: ${{ matrix.check-name }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python-version: "3.12"
+            check-name: "apptest"
+          - python-version: "3.15"
+            check-name: "apptest (Python 3.15)"
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
     - name: Set up Python
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
-        python-version: '3.11'
+        python-version: ${{ matrix.python-version }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v5
+      uses: astral-sh/setup-uv@v10.4.2
       with:
+        python-version: ${{ matrix.python-version }}
         enable-cache: true
 
     - name: Install dependencies
@@ -29,30 +39,61 @@ jobs:
     - name: Install dashboard runtime dependencies
       run: uv pip install -r streamlit_app/requirements.txt playwright pytest-playwright
 
+    - name: Verify locked dependencies and selected interpreter
+      env:
+        EXPECTED_PYTHON: ${{ matrix.python-version }}
+      run: |
+        uv sync --locked --all-extras --inexact
+        uv pip check
+        uv run --locked --no-sync python -c "import os, sys; assert sys.version_info[:2] == tuple(map(int, os.environ['EXPECTED_PYTHON'].split('.'))), sys.version"
+
     - name: Run AppTest suite
-      run: uv run pytest tests/e2e/test_dashboard.py -q --tb=short
+      run: uv run --locked --no-sync pytest tests/e2e/test_dashboard.py -q --tb=short
+
+    - name: Verify supported Streamlit minimum
+      env:
+        EXPECTED_PYTHON: ${{ matrix.python-version }}
+      run: |
+        # Resolve project and dashboard requirements together for the supported minimum.
+        # Restoring the production lock would replace this compatible dependency closure.
+        uv pip install -r pyproject.toml --all-extras \
+          -r streamlit_app/requirements.txt 'streamlit==1.55.0' \
+          playwright pytest-playwright
+        uv pip check
+        uv run --locked --no-sync python -c "import importlib.metadata, os, sys; assert sys.version_info[:2] == tuple(map(int, os.environ['EXPECTED_PYTHON'].split('.'))), sys.version; assert importlib.metadata.version('streamlit') == '1.55.0'"
+        uv run --locked --no-sync pytest tests/e2e/test_dashboard.py -q --tb=short
 
     - name: Upload test results
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       if: always()
       with:
-        name: test-results
+        name: test-results-${{ matrix.python-version }}
         path: coverage.xml
 
   local-browser-smoke:
+    name: ${{ matrix.check-name }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python-version: "3.12"
+            check-name: "local-browser-smoke"
+          - python-version: "3.15"
+            check-name: "local-browser-smoke (Python 3.15)"
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
     - name: Set up Python
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
-        python-version: '3.11'
+        python-version: ${{ matrix.python-version }}
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v5
+      uses: astral-sh/setup-uv@v10.4.2
       with:
+        python-version: ${{ matrix.python-version }}
         enable-cache: true
 
     - name: Install dependencies
@@ -61,12 +102,20 @@ jobs:
     - name: Install dashboard runtime dependencies
       run: uv pip install -r streamlit_app/requirements.txt playwright pytest-playwright
 
+    - name: Verify locked dependencies and selected interpreter
+      env:
+        EXPECTED_PYTHON: ${{ matrix.python-version }}
+      run: |
+        uv sync --locked --all-extras --inexact
+        uv pip check
+        uv run --locked --no-sync python -c "import os, sys; assert sys.version_info[:2] == tuple(map(int, os.environ['EXPECTED_PYTHON'].split('.'))), sys.version"
+
     - name: Install Playwright browser
-      run: uv run playwright install --with-deps chromium
+      run: uv run --locked --no-sync playwright install --with-deps chromium
 
     - name: Start local Streamlit app
       run: |
-        nohup uv run streamlit run streamlit_app/app.py --server.headless true --server.port 8501 > streamlit.log 2>&1 &
+        nohup uv run --locked --no-sync streamlit run streamlit_app/app.py --server.headless true --server.port 8501 > streamlit.log 2>&1 &
 
     - name: Wait for local app health
       run: |
@@ -84,13 +133,13 @@ jobs:
       env:
         GDPE_REMOTE_DASHBOARD_URL: http://127.0.0.1:8501
         GDPE_REMOTE_DASHBOARD_TIMEOUT_MS: "120000"
-      run: uv run pytest tests/e2e/test_remote_app.py -q --tb=short
+      run: uv run --locked --no-sync pytest tests/e2e/test_remote_app.py -q --tb=short
 
     - name: Upload Streamlit log
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       if: always()
       with:
-        name: local-streamlit-log
+        name: local-streamlit-log-${{ matrix.python-version }}
         path: streamlit.log
 
     - name: Stop local Streamlit app

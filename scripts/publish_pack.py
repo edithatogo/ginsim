@@ -345,9 +345,11 @@ def main() -> None:
     sections = [
         (
             "Executive summary",
-            "This pack summarises policy performance using uncertainty draws and ledger-based net benefit outputs.\n"
-            "Policies are ranked by mean net benefit with 90% intervals computed from the reporting bundle.\n"
-            "Figures and tables are generated directly from the run manifests and uncertainty outputs.",
+            (
+                "This pack summarises policy performance using uncertainty draws and ledger-based net benefit outputs.\n"
+                "Policies are ranked by mean net benefit with 90% intervals computed from the reporting bundle.\n"
+                "Figures and tables are generated directly from the run manifests and uncertainty outputs."
+            ),
         ),
         (
             "Reproducibility",

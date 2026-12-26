@@ -2,5 +2,20 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "github>edithatogo/renovate-config"
+  ],
+  "packageRules": [
+    {
+      "description": "Keep the root container on its qualified Python 3.11 slim line",
+      "matchManagers": [
+        "dockerfile"
+      ],
+      "matchFileNames": [
+        "Dockerfile"
+      ],
+      "matchPackageNames": [
+        "python"
+      ],
+      "allowedVersions": "/^3\\.11(?:\\.\\d+)?-slim$/"
+    }
   ]
 }

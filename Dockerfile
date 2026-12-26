@@ -11,6 +11,7 @@ RUN pip install --no-cache-dir uv==0.13.17 \
 ENV PATH="/app/.venv/bin:$PATH" JAX_PLATFORMS=cpu PYTHONPATH=/app/src
 COPY src/ src/
 
+# Keep the default image on the documented Python 3.11 line.
 FROM python:3.11-slim@sha256:460ebf263e489b10d56154d7e3f4380623a3dbbb28c1c71d49a0a9766864801d
 
 # Set JAX platform (cpu or cuda)

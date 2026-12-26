@@ -5,17 +5,21 @@
   ],
   "packageRules": [
     {
-      "description": "Keep the root container on its qualified Python 3.11 slim line",
+      "description": "Refresh the pinned Python image digests without moving either interpreter line",
       "matchManagers": [
         "dockerfile"
       ],
       "matchFileNames": [
         "Dockerfile"
       ],
-      "matchPackageNames": [
+      "matchDepNames": [
         "python"
       ],
-      "allowedVersions": "/^3\\.11(?:\\.\\d+)?-slim$/"
+      "matchUpdateTypes": [
+        "major",
+        "minor"
+      ],
+      "enabled": false
     }
   ]
 }

@@ -17,6 +17,14 @@ jobs:
   container-build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - minor: 11
+            build_args: ""
+          - minor: 15
+            build_args: "--target python315"
     steps:
       - name: Check out candidate
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -24,13 +32,13 @@ jobs:
           persist-credentials: false
 
       - name: Build the root Dockerfile
-        run: docker build --pull --tag ginsim:qualification .
+        run: docker build --pull ${{ matrix.build_args }} --tag ginsim:qualification .
 
       - name: Verify supported Python and scientific imports
         run: >-
           docker run --rm --network none --entrypoint python
           ginsim:qualification -c
-          "import sys; assert (3, 11) <= sys.version_info[:2] < (3, 13); import jax, numpy, numpyro"
+          "import sys; assert sys.version_info[:2] == (3, ${{ matrix.minor }}); import jax, numpy, numpyro"
 
       - name: Check installed dependency consistency
         run: docker run --rm --network none --entrypoint python ginsim:qualification -m pip check

@@ -12,6 +12,26 @@
     {
       "matchManagers": ["pep621", "pip_requirements"],
       "groupName": "python dependencies"
+    },
+    {
+      "matchManagers": [
+        "dockerfile"
+      ],
+      "matchFileNames": [
+        "Dockerfile"
+      ],
+      "matchCurrentValue": "3.11-slim",
+      "allowedVersions": "<3.12"
+    },
+    {
+      "matchManagers": [
+        "dockerfile"
+      ],
+      "matchFileNames": [
+        "Dockerfile"
+      ],
+      "matchCurrentValue": "3.15-slim",
+      "allowedVersions": "<3.16"
     }
   ]
 }

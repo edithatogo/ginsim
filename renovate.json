@@ -5,21 +5,24 @@
   ],
   "packageRules": [
     {
-      "description": "Refresh the pinned Python image digests without moving either interpreter line",
       "matchManagers": [
         "dockerfile"
       ],
       "matchFileNames": [
         "Dockerfile"
       ],
-      "matchDepNames": [
-        "python"
+      "matchCurrentValue": "3.11-slim",
+      "allowedVersions": "<3.12"
+    },
+    {
+      "matchManagers": [
+        "dockerfile"
       ],
-      "matchUpdateTypes": [
-        "major",
-        "minor"
+      "matchFileNames": [
+        "Dockerfile"
       ],
-      "enabled": false
+      "matchCurrentValue": "3.15-slim",
+      "allowedVersions": "<3.16"
     }
   ]
 }

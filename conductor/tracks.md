@@ -1,5 +1,9 @@
 # Project Tracks
 
+## [~] Track: Public workflow maintenance
+
+[Read-only checks and receiving evidence](./tracks/public_checks_20261226/index.md)
+
 ## [ ] Track: research_software_registry_readiness_20260721
 
 [Specification and plan](./tracks/research_software_registry_readiness_20260721/)

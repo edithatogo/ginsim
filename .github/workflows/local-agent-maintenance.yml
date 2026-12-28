@@ -49,7 +49,7 @@ jobs:
       pull-requests: read  # Check the current PR state without changing it.
     uses: edithatogo/repository-standards/.github/workflows/local-agent-maintenance.yml@06cbb4d763719f0ef00ea22b519c9f496482b8de
     with:
-      standards_ref: 06cbb4d763719f0ef00ea22b519c9f496482b8de
+      standards_ref: 06cbb4d763719f0ef00ea22b519c9f496482b8de # pragma: allowlist secret - public immutable Git commit pin.
       task_type: ${{ inputs.task_type || 'auto' }}
       task_prompt: ${{ inputs.task_prompt || '' }}
       precheck_command: 'bin="$(mktemp -d)" && python3 -Im pip install --disable-pip-version-check --only-binary=:all: --no-deps --require-hashes --target "$bin" -r /dev/stdin <<< ''ruff==0.17.7 --hash=sha256:2efb76d650e55ea77211887e8ebfad1ba419e289fe17ec2db543bdc07553489f'' && "$bin/bin/ruff" format --check --no-cache src streamlit_app tests gin-sim scripts noxfile.py && "$bin/bin/ruff" check --no-cache src streamlit_app tests gin-sim scripts noxfile.py && python3 -B scripts/validate_bibtex.py context/references.bib && git diff --check'

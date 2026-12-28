@@ -152,7 +152,7 @@ def compute_proxy_substitution_effect(
     if reform_policy.allow_genetic_test_results:
         reform_accuracy = baseline_accuracy
         informational_redundancy = 1.0
-        evidence_key = "baseline_full_info"
+        evidence_id = "baseline_full_info"
     else:
         # SOTA: Informational redundancy is the 'capture' from allowed proxies
 
@@ -176,7 +176,7 @@ def compute_proxy_substitution_effect(
 
         # Resulting accuracy
         reform_accuracy = baseline_accuracy * informational_redundancy * enforcement_drag
-        evidence_key = "taylor_2021_hersch_2019_combined_temporal"
+        evidence_id = "taylor_2021_hersch_2019_combined_temporal"
 
     accuracy_loss = baseline_accuracy - reform_accuracy
 
@@ -191,7 +191,7 @@ def compute_proxy_substitution_effect(
         "accuracy_loss": accuracy_loss,
         "residual_information_gap": residual_information_gap,
         "informational_redundancy": informational_redundancy,
-        "source_evidence_key": evidence_key,
+        "source_evidence_key": evidence_id,
     }
 
 

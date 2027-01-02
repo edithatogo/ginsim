@@ -18,8 +18,8 @@ setup_logging(level="INFO")
 # A successful gate always writes coverage.xml in the repository root.
 UV_RUN = ["uv", "run", "--locked", "--no-sync"]
 
-RUFF_TARGETS = ["src", "streamlit_app", "tests", "gin-sim", "scripts", "noxfile.py"]
-PYRIGHT_TARGETS = ["src"]
+RUFF_TARGETS = ["src", "streamlit_app", "tests", "gin-sim", "scripts"]
+TY_TARGETS = ["src"]
 PYTEST_ARGS = [
     "tests/e2e/test_dashboard.py",
     "tests/e2e/test_dashboard_pages.py",
@@ -71,7 +71,7 @@ def main():
     checks = [
         Check("Ruff format", [*UV_RUN, "ruff", "format", "--check", *RUFF_TARGETS]),
         Check("Ruff lint", [*UV_RUN, "ruff", "check", *RUFF_TARGETS]),
-        Check("Pyright", [*UV_RUN, "pyright", *PYRIGHT_TARGETS]),
+        Check("ty", [*UV_RUN, "ty", "check", *TY_TARGETS]),
         Check(
             "Pytest fast suite",
             [

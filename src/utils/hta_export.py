@@ -41,7 +41,7 @@ class HTAExporter:
 
         # 1. Prepare Metadata
         metadata = {
-            "timestamp": dt.datetime.utcnow().isoformat() + "Z",
+            "timestamp": dt.datetime.now(dt.UTC).isoformat().replace("+00:00", "Z"),
             "jurisdiction": result.jurisdiction,
             "policy_name": result.policy_name,
             "engine": "GINSIM-JAX",

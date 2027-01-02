@@ -2,14 +2,18 @@
 repos:
   # Python linting and formatting
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.14.0
+    rev: 580f4ecf88124e8226fb96231fe92f115d14b339 # v0.17.8
     hooks:
-      - id: ruff
-        args: [src, streamlit_app, tests, gin-sim, scripts, noxfile.py]
+      - id: ruff-check
+        args: [src, streamlit_app, tests, gin-sim, scripts]
         pass_filenames: false
       - id: ruff-format
-        args: [--check, src, streamlit_app, tests, gin-sim, scripts, noxfile.py]
+        args: [--check, src, streamlit_app, tests, gin-sim, scripts]
         pass_filenames: false
+  - repo: https://github.com/astral-sh/uv-pre-commit
+    rev: 9c045ec19dc98040ec6b39dc18b1939e9640187a # 0.14.0
+    hooks:
+      - id: uv-lock
 
   # Security - Secret Scanning
   - repo: https://github.com/Yelp/detect-secrets
@@ -46,9 +50,9 @@ repos:
   # Local validation hooks
   - repo: local
     hooks:
-      - id: pyright
-        name: Pyright (Core Source)
-        entry: uv run --locked --no-sync pyright src
+      - id: ty
+        name: ty (Core Source)
+        entry: uv run --locked --no-sync ty check src
         language: system
         pass_filenames: false
       - id: bibtex-validator

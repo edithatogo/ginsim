@@ -38,16 +38,14 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
   "uv>=0.1.0",
-  "nox>=2024.3.2",
   "pytest>=8.0",
   "pytest-cov>=4.0",
   "pytest-xdist>=3.5",
   "pytest-mock>=3.12",
   "pytest-timeout>=2.2",
   "hypothesis>=6.97",
-  "mutmut>=2.4",
-  "ruff>=0.3.0",
-  "pyright>=1.1.350",
+  "ruff>=0.17.8,<0.18",
+  "ty>=1.5.0,<2",
   "pre-commit>=3.6",
   "ipython>=8.20",
   "attrs>=23.2.0",
@@ -82,11 +80,12 @@ ignore = [
 "gin-sim/*.py" = ["N999", "RUF100"]
 "gin-sim/pages/*.py" = ["N999", "RUF100"]
 
-[tool.pyright]
-pythonVersion = "3.11"
-typeCheckingMode = "basic"
-exclude = ["**/tests/**", "**/scripts/**", "**/external/**", ".venv", "outputs"]
-reportMissingTypeStubs = false
+[tool.ty.environment]
+python-version = "3.11"
+python-platform = "linux"
+
+[tool.ty.src]
+include = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
